@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Typer Match: Petualangan Pythagoras | Game Edukasi SMP</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Google Fonts: Fancy dan Gaming -->
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(135deg, #001d3d 0%, #003566 50%, #000814 100%);
+            font-family: 'Quicksand', sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Efek gelombang laut */
+        body::before {
+            content: '';
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: repeating-linear-gradient(transparent 0px, transparent 30px, rgba(0, 180, 216, 0.2) 30px, rgba(0, 180, 216, 0.4) 40px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .game-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Header Fancy */
+        .game-header {
+            background: rgba(0, 30, 50, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 60px;
+            padding: 15px 25px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 200, 100, 0.5);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .title-shark {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1.2rem;
+            background: linear-gradient(45deg, #ffd966, #ffb347);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        /* Akuarium Utama */
+        .aquarium {
+            background: radial-gradient(circle at 30% 20%, #1e6f5c, #0a4b3a);
+            border-radius: 50px;
+            border: 4px solid #f4c542;
+            box-shadow: inset 0 0 50px rgba(0, 255, 200, 0.3), 0 20px 40px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        /* Area Soal di Tengah Atas Akuarium */
+        .soal-area {
+            background: linear-gradient(135deg, #023e8a, #0077b6);
+            border-radius: 40px;
+            margin: 25px auto 15px auto;
+            max-width: 85%;
+            padding: 20px;
+            border: 2px solid #ffb347;
+            box-shadow: 0 0 20px rgba(255, 180, 70, 0.6);
+            z-index: 15;
+            position: relative;
+        }
+
+        .soal-text {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.9rem;
+            color: #fff9e6;
+            text-shadow: 2px 2px 0 #1a4d5e;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+
+        @media (max-width: 768px) {
+            .soal-text { font-size: 0.6rem; }
+            .title-shark { font-size: 0.8rem; }
+        }
+
+        /* Area Ikan Mondar Mandir */
+        .fish-swim-area {
+            position: relative;
+            min-height: 380px;
+            height: 380px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .fish-card {
+            position: absolute;
+            background: linear-gradient(135deg, #ff9f4a, #ff6b35);
+            border-radius: 50px;
+            padding: 12px 24px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #2c1a0a;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+            cursor: pointer;
+            white-space: nowrap;
+            font-family: 'Courier New', monospace;
+            border: 2px solid #ffdd99;
+            transition: transform 0.2s, box-shadow 0.2s;
+            z-index: 20;
+            backdrop-filter: blur(2px);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .fish-card:hover {
+            transform: scale(1.08);
+            background: #ff8c42;
+            box-shadow: 0 0 15px rgba(255, 200, 0, 0.8);
+            cursor: pointer;
+        }
+
+        .fish-card i {
+            font-size: 1.5rem;
+        }
+
+        /* Panel Statistik */
+        .stats-panel {
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            border-radius: 40px;
+            padding: 12px 20px;
+            margin: 15px 0;
+            color: white;
+            border: 1px solid #ffb347;
+        }
+
+        /* Timer Styling */
+        .timer-box {
+            background: #000814cc;
+            backdrop-filter: blur(4px);
+            border-radius: 50px;
+            padding: 5px 15px;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1.1rem;
+            color: #ffd966;
+            border: 1px solid #ffb347;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .timer-box.warning {
+            color: #ff6b6b;
+            text-shadow: 0 0 3px red;
+            animation: pulse 0.8s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+
+        /* Input Area */
+        .input-area {
+            background: rgba(0, 40, 50, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 60px;
+            padding: 15px 20px;
+            margin: 15px;
+        }
+
+        #userAnswer {
+            background: #fef7e0;
+            border: none;
+            font-size: 1.4rem;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            border-radius: 50px;
+            padding: 12px 20px;
+            text-align: center;
+        }
+
+        .btn-shark-attack {
+            background: linear-gradient(45deg, #f4a261, #e76f51);
+            border: none;
+            border-radius: 50px;
+            font-weight: bold;
+            padding: 12px 30px;
+            transition: all 0.3s;
+            color: white;
+            font-weight: 700;
+        }
+
+        .btn-shark-attack:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px #f4a261;
+        }
+
+        .level-badge {
+            background: #2a9d8f;
+            border-radius: 30px;
+            padding: 5px 18px;
+            font-weight: bold;
+        }
+
+        /* Efek flash */
+        .correct-flash {
+            animation: flashGreen 0.3s ease;
+        }
+        @keyframes flashGreen {
+            0% { box-shadow: inset 0 0 0 0 #4caf50, 0 0 0 0 #4caf50; }
+            100% { box-shadow: inset 0 0 50px 10px #4caf50, 0 0 30px 10px #4caf50; }
+        }
+        .wrong-flash {
+            animation: flashRed 0.3s ease;
+        }
+        @keyframes flashRed {
+            0% { box-shadow: inset 0 0 0 0 #ff5722; }
+            100% { box-shadow: inset 0 0 50px 10px #ff5722, 0 0 30px 10px #ff5722; }
+        }
+
+        /* Gelembung */
+        #bubbleCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .feedback-text {
+            font-size: 1rem;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        /* QR Modal Custom */
+        .qr-creator-card {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            border-radius: 30px;
+            padding: 15px;
+        }
+
+        footer {
+            font-size: 0.7rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <!-- Header dengan level, reset, dan timer -->
+    <div class="game-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div class="d-flex align-items-center gap-3">
+            <i class="bi bi-shark fs-1 text-warning animate__animated animate__pulse animate__infinite"></i>
+            <div>
+                <h1 class="title-shark mb-0">TYPER MATCH</h1>
+                <small class="text-warning">Teorema Pythagoras • Kelas 8</small>
+            </div>
+        </div>
+        <div class="d-flex gap-2 flex-wrap align-items-center">
+            <!-- Timer Display -->
+            <div class="timer-box" id="timerBox">
+                <i class="bi bi-hourglass-split"></i> 
+                <span id="timerDisplay">01:30</span>
+            </div>
+            <select id="levelSelect" class="form-select bg-dark text-warning border-warning" style="width: auto;">
+                <option value="easy">🌊 Easy (30s)</option>
+                <option value="normal" selected>⚡ Normal (60s)</option>
+                <option value="hard">🔥 Hard (90s)</option>
+            </select>
+            <button id="resetGameBtn" class="btn btn-outline-light"><i class="bi bi-arrow-repeat"></i> Ulang Game</button>
+            <button class="btn btn-outline-warning" data-bs-toggle="modal" data-bs-target="#aboutModal"><i class="bi bi-info-circle"></i> About</button>
+        </div>
+    </div>
+
+    <!-- Statistik Skor + Timer tambahan -->
+    <div class="stats-panel row text-center align-items-center g-3">
+        <div class="col-md-3 col-6"><i class="bi bi-star-fill text-warning"></i> <strong>Skor:</strong> <span id="scoreValue" class="fs-4">0</span></div>
+        <div class="col-md-3 col-6"><i class="bi bi-check-circle-fill text-success"></i> <strong>Benar:</strong> <span id="correctCount">0</span></div>
+        <div class="col-md-3 col-6"><i class="bi bi-x-circle-fill text-danger"></i> <strong>Salah:</strong> <span id="wrongCount">0</span></div>
+        <div class="col-md-3 col-6"><span class="level-badge"><i class="bi bi-water"></i> Level: <span id="currentLevelLabel">Normal</span></span></div>
+    </div>
+
+    <!-- Akuarium -->
+    <div class="aquarium position-relative">
+        <canvas id="bubbleCanvas"></canvas>
+        
+        <!-- Soal di tengah atas -->
+        <div class="soal-area text-center">
+            <div class="soal-text" id="questionText">
+                <i class="bi bi-quote"></i> Memuat soal Pythagoras...
+            </div>
+        </div>
+
+        <!-- Area Ikan Mondar Mandir (5 ekor) -->
+        <div class="fish-swim-area position-relative" id="fishArea">
+            <!-- Ikan dinamis oleh JS -->
+        </div>
+
+        <!-- Input Jawaban -->
+        <div class="input-area">
+            <div class="row g-2 justify-content-center">
+                <div class="col-12 col-md-7">
+                    <input type="text" id="userAnswer" class="form-control form-control-lg" placeholder="✏️ Ketik jawaban (angka/desimal)..." autocomplete="off">
+                </div>
+                <div class="col-auto">
+                    <button id="submitBtn" class="btn btn-shark-attack btn-lg px-4"><i class="bi bi-sword"></i> SERANG!</button>
+                </div>
+            </div>
+            <div id="feedbackMsg" class="feedback-text text-center mt-2"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal About dengan QR Code (5 creator) -->
+<div class="modal fade" id="aboutModal" tabindex="-1" aria-labelledby="aboutModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content bg-dark text-white" style="background: linear-gradient(145deg, #0f2027, #203a43, #2c5364);">
+            <div class="modal-header border-warning">
+                <h5 class="modal-title" id="aboutModalLabel"><i class="bi bi-qr-code-scan"></i> Tim Pengembang Game Edukasi</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row text-center">
+                    <div class="col-md-6 mb-3">
+                        <div class="qr-creator-card p-3">
+                            <img id="qrCodeGroup" alt="QR Code Kelompok" width="200" height="200" 
+                                 src="https://quickchart.io/qr?text=Selvi%20Ifrohatul%20Matlubah%20(240210101037)%0ADewi%20Farah%20Akmalia%20(240210101050)%0AAida%20Agustina%20(240210101052)%0ARafino%20Navisa%20Arvidiansa%20(240210101055)%0AIrfina%20Eka%20Nor%20Laili%20(240210101075)%0A%0APendidikan%20Matematika%0AUniversitas%20Jember&size=250&margin=2&dark=ffb347&light=023e8a">
+                            <p class="mt-2 small">Scan QR untuk info tim</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="text-start ps-3">
+                            <h5><i class="bi bi-people-fill text-warning"></i> Kelompok Pythagoras</h5>
+                            <ul class="list-unstyled mt-3">
+                                <li><i class="bi bi-person-badge-fill text-info"></i> <strong>Selvi Ifrohatul Matlubah</strong> (240210101037)</li>
+                                <li class="mt-2"><i class="bi bi-person-badge-fill text-info"></i> <strong>Dewi Farah Akmalia</strong> (240210101050)</li>
+                                <li class="mt-2"><i class="bi bi-person-badge-fill text-info"></i> <strong>Aida Agustina</strong> (240210101052)</li>
+                                <li class="mt-2"><i class="bi bi-person-badge-fill text-info"></i> <strong>Rafino Navisa Arvidiansa</strong> (240210101055)</li>
+                                <li class="mt-2"><i class="bi bi-person-badge-fill text-info"></i> <strong>Irfina Eka Nor Laili</strong> (240210101075)</li>
+                            </ul>
+                            <hr class="bg-warning">
+                            <p class="small"><i class="bi bi-mortarboard-fill"></i> Pendidikan Matematika - Universitas Jember</p>
+                            <p class="small fst-italic">Game adaptasi Typer Match: Teorema Pythagoras dalam segitiga siku-siku, konteks matematis & kehidupan sehari-hari. 20 soal interaktif!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Audio effects (online) -->
+<audio id="correctSound" preload="auto" src="https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3"></audio>
+<audio id="wrongSound" preload="auto" src="https://www.soundjay.com/misc/sounds/buzzer-or-wrong-02.mp3"></audio>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // ======================== 20 SOAL TEOREMA PYTHAGORAS ========================
+    const questionsBank = [
+        { text: "Segitiga siku-siku memiliki sisi tegak 3 cm dan 4 cm. Berapa panjang sisi miring? (cm)", answer: 5 },
+        { text: "Panjang sisi miring segitiga siku-siku 13 cm, salah satu sisi tegak 5 cm. Berapa sisi tegak lainnya? (cm)", answer: 12 },
+        { text: "Sebuah tangga bersandar di tembok, jarak kaki tangga ke tembok 6 m, tinggi tembok 8 m. Panjang tangga? (m)", answer: 10 },
+        { text: "Sisi miring segitiga siku-siku 25 cm, sisi tegak 7 cm. Panjang sisi tegak satunya?", answer: 24 },
+        { text: "Nilai sisi miring dari segitiga siku-siku dengan sisi 9 dan 12 adalah...", answer: 15 },
+        { text: "Jika a=8, b=15 pada segitiga siku-siku, maka sisi miring c = ?", answer: 17 },
+        { text: "Sebuah layar TV memiliki lebar 32 cm dan tinggi 18 cm. Berapa panjang diagonal layar? (cm) (bulatkan 1 desimal)", answer: 36.7 },
+        { text: "Seorang anak berlari 9 km ke timur, lalu 12 km ke utara. Jarak dari titik awal? (km)", answer: 15 },
+        { text: "Sisi miring 20 cm, sisi tegak 16 cm. Berapa sisi tegak lainnya? (cm)", answer: 12 },
+        { text: "Tiang bendera memiliki tali dari puncak ke tanah 26 m, jarak titik ikat ke tiang 10 m. Tinggi tiang? (m)", answer: 24 },
+        { text: "Dalam segitiga siku-siku, sisi a = 2√3, sisi b = 2. Hitung sisi miring (bilangan bulat)", answer: 4 },
+        { text: "Keliling segitiga siku-siku 40 cm, sisi tegak 15 cm dan 8 cm. Berapa sisi miring? (cm)", answer: 17 },
+        { text: "Hipotenusa segitiga 34 cm, satu sisi siku-siku 16 cm. Panjang sisi lainnya?", answer: 30 },
+        { text: "Diagonal persegi panjang 10 cm, lebar 6 cm. Berapa panjangnya? (cm)", answer: 8 },
+        { text: "Kapal berlayar 24 km ke selatan, lalu 10 km ke barat. Jarak dari pelabuhan? (km)", answer: 26 },
+        { text: "Nilai c pada segitiga siku-siku: a=5, b=12 adalah...", answer: 13 },
+        { text: "Sisi miring 29, sisi tegak 20. Berapa sisi tegak lainnya?", answer: 21 },
+        { text: "Alas segitiga siku-siku 7 cm, tinggi 24 cm. Panjang sisi miring?", answer: 25 },
+        { text: "Lapangan persegi panjang panjang 24 m, diagonal 30 m. Berapa lebar? (m)", answer: 18 },
+        { text: "Pohon tinggi 15 m, bayangan 8 m. Jarak puncak ke ujung bayangan? (m)", answer: 17 }
+    ];
+    
+    // Variabel Game State
+    let currentQuestions = [...questionsBank];
+    let currentIndex = 0;
+    let score = 0;
+    let correctTotal = 0;
+    let wrongTotal = 0;
+    let currentQuestionObj = null;
+    let currentCorrectAnswer = null;
+    let currentLevel = "normal";
+    let animationFrameId = null;
+    let fishPositions = [];
+    
+    // Timer Variables
+    let timerInterval = null;
+    let timeLeft = 60;
+    let isWaitingForTimeout = false;
+
+    // DOM Elements
+    const questionEl = document.getElementById("questionText");
+    const userAnswerInput = document.getElementById("userAnswer");
+    const submitBtn = document.getElementById("submitBtn");
+    const feedbackDiv = document.getElementById("feedbackMsg");
+    const scoreSpan = document.getElementById("scoreValue");
+    const correctSpan = document.getElementById("correctCount");
+    const wrongSpan = document.getElementById("wrongCount");
+    const levelLabelSpan = document.getElementById("currentLevelLabel");
+    const levelSelect = document.getElementById("levelSelect");
+    const resetBtn = document.getElementById("resetGameBtn");
+    const fishArea = document.getElementById("fishArea");
+    const correctAudio = document.getElementById("correctSound");
+    const wrongAudio = document.getElementById("wrongSound");
+    const timerDisplaySpan = document.getElementById("timerDisplay");
+    const timerBox = document.getElementById("timerBox");
+
+    function playSound(soundElem) {
+        if(soundElem) {
+            soundElem.currentTime = 0;
+            soundElem.play().catch(e => console.log("Audio restricted"));
+        }
+    }
+    
+    function stopTimer() {
+        if(timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+    }
+
+    function updateTimerDisplay() {
+        let minutes = Math.floor(timeLeft / 60);
+        let seconds = timeLeft % 60;
+        timerDisplaySpan.innerText = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    }
+
+    function startTimer(onTimeout) {
+        stopTimer();
+        
+        if(currentLevel === "easy") timeLeft = 30;
+        else if(currentLevel === "normal") timeLeft = 60;
+        else timeLeft = 90;
+        
+        updateTimerDisplay();
+        timerBox.classList.remove("warning");
+        
+        timerInterval = setInterval(() => {
+            if(timeLeft <= 0) {
+                stopTimer();
+                if(onTimeout && typeof onTimeout === 'function') {
+                    onTimeout();
+                }
+            } else {
+                timeLeft--;
+                updateTimerDisplay();
+                if(timeLeft <= 5) {
+                    timerBox.classList.add("warning");
+                } else {
+                    timerBox.classList.remove("warning");
+                }
+            }
+        }, 1000);
+    }
+    
+    function onTimeOut() {
+        if(isWaitingForTimeout) return;
+        isWaitingForTimeout = true;
+        
+        wrongTotal++;
+        updateStats();
+        playSound(wrongAudio);
+        
+        feedbackDiv.innerHTML = `⏰ WAKTU HABIS! Jawaban benar: ${currentCorrectAnswer} 💡. Lanjut ke soal berikutnya...`;
+        feedbackDiv.className = "feedback-text text-center mt-2 text-danger fw-bold";
+        document.querySelector(".aquarium").classList.add("wrong-flash");
+        setTimeout(()=> document.querySelector(".aquarium").classList.remove("wrong-flash"), 300);
+        
+        setTimeout(() => {
+            isWaitingForTimeout = false;
+            loadNextQuestion();
+        }, 1500);
+    }
+    
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+    
+    function generateAnswerOptions(correctAns) {
+        let optionsSet = new Set();
+        optionsSet.add(correctAns);
+        let tolerance = 0;
+        if(currentLevel === "easy") tolerance = 1.5;
+        else if(currentLevel === "normal") tolerance = 3;
+        else tolerance = 6;
+        
+        while(optionsSet.size < 5) {
+            let offset = (Math.random() * (tolerance * 2) - tolerance);
+            let variant = correctAns + offset;
+            if (Math.abs(variant - correctAns) < 0.2 && offset !== 0) variant = correctAns + (offset > 0 ? 0.8 : -0.8);
+            variant = parseFloat(variant.toFixed(1));
+            if(variant <= 0) variant = correctAns + 1;
+            optionsSet.add(variant);
+        }
+        let options = Array.from(optionsSet);
+        for(let i=options.length-1;i>0;i--){
+            const j = Math.floor(Math.random()*(i+1));
+            [options[i], options[j]] = [options[j], options[i]];
+        }
+        return options;
+    }
+    
+    function renderFish(optionsArray, correctVal) {
+        fishArea.innerHTML = "";
+        const fishColors = ["#f4a261", "#e9c46a", "#2a9d8f", "#e76f51", "#f4d58c"];
+        optionsArray.forEach((opt, idx) => {
+            const fishDiv = document.createElement("div");
+            fishDiv.className = "fish-card animate__animated animate__bounceIn";
+            fishDiv.style.left = (20 + (idx * 95)) + "px";
+            fishDiv.style.top = (20 + (idx * 65) % 280) + "px";
+            fishDiv.style.backgroundColor = fishColors[idx % fishColors.length];
+            fishDiv.innerHTML = `<i class="bi bi-fish"></i> ${opt} <i class="bi bi-caret-right-fill"></i>`;
+            fishDiv.dataset.value = opt;
+            fishDiv.addEventListener("click", (e) => {
+                e.stopPropagation();
+                userAnswerInput.value = opt;
+                submitAnswer(parseFloat(opt));
+            });
+            fishArea.appendChild(fishDiv);
+        });
+        startFishAnimation();
+    }
+    
+    function startFishAnimation() {
+        if(animationFrameId) cancelAnimationFrame(animationFrameId);
+        const fishes = document.querySelectorAll('.fish-card');
+        if(fishes.length === 0) return;
+        fishPositions = [];
+        fishes.forEach((fish, idx) => {
+            let currentX = parseFloat(fish.style.left) || (20 + idx * 80);
+            let direction = Math.random() > 0.5 ? 1 : -1;
+            fishPositions.push({ x: currentX, dir: direction, speed: 0.6 + Math.random() * 0.7, yOffset: 15 + (idx * 35) });
+        });
+        
+        function animateSwim() {
+            const containerRect = fishArea.getBoundingClientRect();
+            const containerWidth = containerRect.width;
+            const fishesNow = document.querySelectorAll('.fish-card');
+            if(fishesNow.length === 0) { animationFrameId = null; return; }
+            fishesNow.forEach((fish, idx) => {
+                if(idx >= fishPositions.length) return;
+                let pos = fishPositions[idx];
+                let newX = pos.x + (pos.dir * pos.speed);
+                let fishWidth = fish.offsetWidth;
+                if(newX <= 5) { newX = 5; pos.dir = 1; }
+                if(newX + fishWidth >= containerWidth - 10) { newX = containerWidth - fishWidth - 10; pos.dir = -1; }
+                pos.x = newX;
+                fish.style.left = newX + "px";
+                let newY = pos.yOffset + Math.sin(Date.now() * 0.003 + idx) * 8;
+                fish.style.top = Math.min(Math.max(newY, 5), containerRect.height - 60) + "px";
+            });
+            animationFrameId = requestAnimationFrame(animateSwim);
+        }
+        animateSwim();
+    }
+    
+    function submitAnswer(userNum) {
+        if(currentCorrectAnswer === undefined || currentQuestionObj === null) return;
+        
+        stopTimer();
+        
+        const isCorrect = Math.abs(userNum - currentCorrectAnswer) < 0.02;
+        if(isCorrect) {
+            let pointGain = currentLevel === "easy" ? 10 : (currentLevel === "normal" ? 15 : 20);
+            score += pointGain;
+            correctTotal++;
+            playSound(correctAudio);
+            feedbackDiv.innerHTML = `✅ BENAR! +${pointGain} poin 🎉`;
+            feedbackDiv.className = "feedback-text text-center mt-2 text-success fw-bold";
+            document.querySelector(".aquarium").classList.add("correct-flash");
+            setTimeout(()=> document.querySelector(".aquarium").classList.remove("correct-flash"), 300);
+        } else {
+            wrongTotal++;
+            playSound(wrongAudio);
+            feedbackDiv.innerHTML = `❌ SALAH! Jawaban benar: ${currentCorrectAnswer} 💡`;
+            feedbackDiv.className = "feedback-text text-center mt-2 text-danger fw-bold";
+            document.querySelector(".aquarium").classList.add("wrong-flash");
+            setTimeout(()=> document.querySelector(".aquarium").classList.remove("wrong-flash"), 300);
+        }
+        updateStats();
+        
+        setTimeout(() => {
+            loadNextQuestion();
+        }, 800);
+    }
+    
+    function updateStats() {
+        scoreSpan.innerText = score;
+        correctSpan.innerText = correctTotal;
+        wrongSpan.innerText = wrongTotal;
+    }
+    
+    function loadNextQuestion() {
+        isWaitingForTimeout = false;
+        
+        if(currentIndex >= currentQuestions.length) {
+            stopTimer();
+            questionEl.innerHTML = "🏆 SELAMAT! Kamu menyelesaikan 20 soal Pythagoras! 🏆 Tekan Ulang untuk bermain lagi.";
+            fishArea.innerHTML = `<div class="text-center text-white p-5"><i class="bi bi-trophy-fill fs-1"></i><br>Skor Akhir: ${score} | Benar: ${correctTotal} | Salah: ${wrongTotal}</div>`;
+            if(animationFrameId) cancelAnimationFrame(animationFrameId);
+            userAnswerInput.disabled = true;
+            submitBtn.disabled = true;
+            feedbackDiv.innerHTML = "✨ Luar biasa! Klik 'Ulang Game' untuk petualangan baru ✨";
+            return;
+        }
+        
+        userAnswerInput.disabled = false;
+        submitBtn.disabled = false;
+        currentQuestionObj = currentQuestions[currentIndex];
+        questionEl.innerHTML = `<i class="bi bi-quote"></i> ${currentQuestionObj.text}`;
+        currentCorrectAnswer = currentQuestionObj.answer;
+        let optionAnswers = generateAnswerOptions(currentCorrectAnswer);
+        renderFish(optionAnswers, currentCorrectAnswer);
+        userAnswerInput.value = "";
+        feedbackDiv.innerHTML = "🐟 Klik pada ikan atau ketik jawaban lalu tekan SERANG!";
+        feedbackDiv.className = "feedback-text text-center mt-2 text-info";
+        currentIndex++;
+        
+        startTimer(() => onTimeOut());
+    }
+    
+    function resetGame() {
+        stopTimer();
+        if(animationFrameId) cancelAnimationFrame(animationFrameId);
+        isWaitingForTimeout = false;
+        
+        score = 0;
+        correctTotal = 0;
+        wrongTotal = 0;
+        currentIndex = 0;
+        currentQuestions = shuffleArray([...questionsBank]);
+        updateStats();
+        userAnswerInput.disabled = false;
+        submitBtn.disabled = false;
+        
+        loadNextQuestion();
+        feedbackDiv.innerHTML = "🎮 Game dimulai ulang! Kerjakan sebelum waktu habis. Jika waktu habis, lanjut otomatis ke soal berikutnya.";
+        timerBox.classList.remove("warning");
+    }
+    
+    function changeLevel() {
+        currentLevel = levelSelect.value;
+        if(currentLevel === "easy") {
+            levelLabelSpan.innerText = "Easy 🟢";
+        }
+        else if(currentLevel === "normal") {
+            levelLabelSpan.innerText = "Normal ⚡";
+        }
+        else {
+            levelLabelSpan.innerText = "Hard 🔥";
+        }
+        resetGame();
+    }
+    
+    submitBtn.addEventListener("click", () => {
+        let rawVal = userAnswerInput.value.trim();
+        let numVal = parseFloat(rawVal);
+        if(isNaN(numVal)) {
+            feedbackDiv.innerHTML = "⚠️ Masukkan angka yang valid (contoh: 12, 5.6)";
+            feedbackDiv.className = "feedback-text text-center mt-2 text-warning";
+            return;
+        }
+        submitAnswer(numVal);
+    });
+    
+    userAnswerInput.addEventListener("keypress", (e) => {
+        if(e.key === "Enter") {
+            e.preventDefault();
+            let rawVal = userAnswerInput.value.trim();
+            let numVal = parseFloat(rawVal);
+            if(!isNaN(numVal)) submitAnswer(numVal);
+            else feedbackDiv.innerHTML = "⚠️ Masukkan angka!";
+        }
+    });
+    
+    levelSelect.addEventListener("change", changeLevel);
+    resetBtn.addEventListener("click", resetGame);
+    
+    function setupBubbles() {
+        const canvas = document.getElementById("bubbleCanvas");
+        const aquariumDiv = document.querySelector(".aquarium");
+        function resizeCanvas() {
+            const rect = aquariumDiv.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        let bubbles = [];
+        for(let i=0;i<45;i++) {
+            bubbles.push({x: Math.random()*canvas.width, y: Math.random()*canvas.height, r: 2+Math.random()*8, speed: 0.3+Math.random()*1.2});
+        }
+        function drawBubbles() {
+            if(!canvas || canvas.width === 0) return;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            ctx.fillStyle = "rgba(210, 240, 255, 0.6)";
+            for(let b of bubbles) {
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, b.r, 0, Math.PI*2);
+                ctx.fill();
+                b.y -= b.speed;
+                if(b.y + b.r < 0) { b.y = canvas.height + b.r; b.x = Math.random()*canvas.width; }
+            }
+            requestAnimationFrame(drawBubbles);
+        }
+        drawBubbles();
+    }
+    
+    function init() {
+        setupBubbles();
+        currentLevel = "normal";
+        levelSelect.value = "normal";
+        levelLabelSpan.innerText = "Normal ⚡";
+        resetGame();
+    }
+    
+    init();
+</script>
+</body>
+</html>
